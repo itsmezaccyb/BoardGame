@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from 'react';
 
-/** Link anyone can open on their phone to add pictures to one image list. */
+/** Link that opens Upload Images with this list already picked, for friends to add pictures from their phones. */
 export function ShareListLink({ folder, name }: { folder: string; name: string }) {
   const [url, setUrl] = useState('');
   const [note, setNote] = useState<string | null>(null);
 
-  useEffect(() => setUrl(`${window.location.origin}/codenames/add?list=${encodeURIComponent(folder)}`), [folder]);
+  useEffect(() => setUrl(`${window.location.origin}/codenames?upload=${encodeURIComponent(folder)}`), [folder]);
 
   const share = async () => {
     try {

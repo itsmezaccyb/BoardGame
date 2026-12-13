@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ThemeIconButton } from '@/lib/codenames/theme';
 import { ShareListLink } from '@/components/codenames/ShareListLink';
+import { shrinkForUpload } from '@/lib/codenames/shrink-image';
 import Link from 'next/link';
 import { getWordLists, type WordListInfo } from '@/lib/codenames/words';
 import { getImageLists, type ImageListInfo } from '@/lib/codenames/images';
@@ -31,6 +32,8 @@ export default function CodenamesPage() {
     const [selectedGroupId, setSelectedGroupId] = useState<string>('');
     const [isUploading, setIsUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState<string>('');
+    // Set when the page was opened from a shared "add photos" link (?upload=<folder>)
+    const [linkedList, setLinkedList] = useState<string>('');
 
     // Manage state
     const [manageSubTab, setManageSubTab] = useState<'lists' | 'upload' | 'create'>('lists');
@@ -53,6 +56,15 @@ export default function CodenamesPage() {
         // Load available word lists and image lists
         getWordLists().then(setWordLists);
         getImageLists().then(setImageLists);
+
+        const linked = new URLSearchParams(window.location.search).get('upload');
+        if (linked) {
+            setActiveTab('manage');
+            setManageSubTab('upload');
+            setUploadMode('existing');
+            setSelectedGroupId(linked);
+            setLinkedList(linked);
+        }
     }, []);
 
     const handleJoin = async () => {
@@ -132,6 +144,7 @@ export default function CodenamesPage() {
     const availableVariants = createMode === 'word' ? wordLists : imageLists;
     const canJoin = joinCode.length === 6 && joinView !== null;
     const canCreate = createView !== null && createVariant !== '';
+    const linkedListName = imageLists.find(l => l.folder === linkedList)?.name;
     const canUpload = selectedFiles.length > 0 &&
         ((uploadMode === 'new' && groupName.trim() !== '') ||
             (uploadMode === 'existing' && selectedGroupId !== ''));
@@ -331,175 +344,76 @@ export default function CodenamesPage() {
         setSelectedFiles(files);
     };
 
-    const compressImage = async (file: File): Promise<File> => {
-        console.log(`🖼️ [Compress] Starting compression for ${file.name} (${(file.size / 1024 / 1024).toFixed(2)}MB)`);
-
-        return new Promise((resolve) => {
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d')!;
-
-            if (!ctx) {
-                console.error('❌ [Compress] Could not get canvas context');
-                resolve(file);
-                return;
-            }
-
-            const img = new Image();
-
-            img.onload = () => {
-                console.log(`📏 [Compress] Original dimensions: ${img.width}x${img.height}`);
-
-                // Calculate new dimensions (max 1920px on longest side)
-                const maxDimension = 1920;
-                let { width, height } = img;
-
-                if (width > height) {
-                    if (width > maxDimension) {
-                        height = (height * maxDimension) / width;
-                        width = maxDimension;
-                    }
-                } else {
-                    if (height > maxDimension) {
-                        width = (width * maxDimension) / height;
-                        height = maxDimension;
-                    }
-                }
-
-                console.log(`📏 [Compress] New dimensions: ${Math.round(width)}x${Math.round(height)}`);
-                canvas.width = Math.round(width);
-                canvas.height = Math.round(height);
-
-                // Draw and compress
-                ctx.drawImage(img, 0, 0, width, height);
-
-                canvas.toBlob((blob) => {
-                    if (blob) {
-                        const compressedFile = new File([blob], file.name, {
-                            type: 'image/jpeg',
-                            lastModified: Date.now(),
-                        });
-                        console.log(`✅ [Compress] Compressed to ${(blob.size / 1024 / 1024).toFixed(2)}MB (${((1 - blob.size / file.size) * 100).toFixed(1)}% reduction)`);
-                        resolve(compressedFile);
-                    } else {
-                        console.warn('⚠️ [Compress] Canvas toBlob failed, using original file');
-                        resolve(file); // Fallback to original
-                    }
-                }, 'image/jpeg', 0.8); // 80% quality
-            };
-
-            img.onerror = () => {
-                console.error('❌ [Compress] Failed to load image for compression');
-                resolve(file);
-            };
-
-            img.src = URL.createObjectURL(file);
-        });
-    };
-
     const handleUpload = async () => {
         if (!canUpload) return;
 
-        console.log('🚀 [Frontend] Starting upload process...');
-        console.log('📊 [Frontend] Upload details:', {
-            mode: uploadMode,
-            groupName: groupName || 'N/A',
-            selectedGroupId: selectedGroupId || 'N/A',
-            fileCount: selectedFiles.length
-        });
-
+        const files = [...selectedFiles];
         setIsUploading(true);
-        setUploadProgress('Processing images...');
 
-        try {
-            let processedFiles = [...selectedFiles];
-            console.log('🗜️ [Frontend] Checking for compression needs...');
+        // One photo per request: phone photos are big and hosts cap request size.
+        let folder = uploadMode === 'existing' ? selectedGroupId : '';
+        let uploaded = 0;
+        let failed = 0;
+        let fatalError = '';
 
-            // Compress images over 5MB
-            const compressedFiles: File[] = [];
-            for (const file of selectedFiles) {
-                if (file.size > 5 * 1024 * 1024) { // 5MB
-                    console.log(`🗜️ [Frontend] Compressing ${file.name} (${(file.size / 1024 / 1024).toFixed(2)}MB)...`);
-                    setUploadProgress(`Compressing ${file.name}...`);
-                    const compressed = await compressImage(file);
-                    compressedFiles.push(compressed);
-                    console.log(`✅ [Frontend] Compressed ${file.name}: ${(file.size / 1024 / 1024).toFixed(2)}MB → ${(compressed.size / 1024 / 1024).toFixed(2)}MB`);
-                } else {
-                    console.log(`⏭️ [Frontend] Skipping compression for ${file.name} (${(file.size / 1024 / 1024).toFixed(2)}MB)`);
-                    compressedFiles.push(file);
-                }
-            }
-
-            processedFiles = compressedFiles;
-            console.log(`📦 [Frontend] Ready to upload ${processedFiles.length} files`);
-
-            const formData = new FormData();
-            processedFiles.forEach((file, index) => {
-                console.log(`📎 [Frontend] Adding file ${index + 1}: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)}MB)`);
+        for (let i = 0; i < files.length; i++) {
+            setUploadProgress(`Uploading ${i + 1} of ${files.length}…`);
+            try {
+                const file = await shrinkForUpload(files[i]);
+                const formData = new FormData();
                 formData.append('files', file);
-            });
-
-            if (uploadMode === 'new') {
-                formData.append('groupName', groupName.trim());
-                formData.append('mode', 'new');
-                console.log('🆕 [Frontend] Creating new group:', groupName.trim());
-            } else {
-                formData.append('groupId', selectedGroupId);
-                formData.append('mode', 'existing');
-                console.log('📂 [Frontend] Adding to existing group:', selectedGroupId);
-            }
-
-            console.log('📡 [Frontend] Sending request to /api/codenames/upload-images...');
-            setUploadProgress('Uploading images...');
-
-            const response = await fetch('/api/codenames/upload-images', {
-                method: 'POST',
-                body: formData,
-            });
-
-            console.log(`📡 [Frontend] Response status: ${response.status}`);
-
-            const result = await response.json();
-            console.log('📡 [Frontend] Response body:', result);
-
-            if (response.ok) {
-                console.log('✅ [Frontend] Upload successful!');
-                setUploadProgress(`Success! Uploaded ${result.uploadedCount}/${result.totalFiles} images`);
-
-                // Show detailed success message
-                if (result.uploadedCount < result.totalFiles) {
-                    setUploadProgress(`Partial success: ${result.uploadedCount}/${result.totalFiles} images uploaded. Check console for details.`);
+                if (!folder) {
+                    formData.append('mode', 'new');
+                    formData.append('groupName', groupName.trim());
+                } else {
+                    formData.append('mode', 'existing');
+                    formData.append('groupId', folder);
                 }
 
-                // Reset form
-                setSelectedFiles([]);
+                const response = await fetch('/api/codenames/upload-images', { method: 'POST', body: formData });
+                const result = await response.json().catch(() => ({}));
+
+                if (response.ok && result.uploadedCount > 0) {
+                    uploaded++;
+                    if (!folder && result.group?.folder) folder = result.group.folder;
+                } else if (!response.ok) {
+                    const err: string = result.error || `Upload failed (${response.status})`;
+                    if (err.includes('Bucket not found')) {
+                        fatalError = 'Storage bucket not found. Please create the "codenames-images" bucket in your Supabase Storage dashboard.';
+                        break;
+                    }
+                    if (err.includes('already exists')) {
+                        fatalError = 'Group name already exists. Try a different name or add to existing group.';
+                        break;
+                    }
+                    failed++;
+                } else {
+                    failed++;
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                failed++;
+            }
+        }
+
+        if (fatalError) {
+            setUploadProgress(`Error: ${fatalError}`);
+        } else if (uploaded === 0) {
+            setUploadProgress('Error: none of the photos uploaded. Check your connection and try again.');
+        } else {
+            setUploadProgress(failed > 0
+                ? `Added ${uploaded} of ${files.length} photos (${failed} failed)`
+                : `Success! Added ${uploaded} photo${uploaded === 1 ? '' : 's'}`);
+            setSelectedFiles([]);
+            if (!linkedList) {
                 setGroupName('');
                 setSelectedGroupId('');
-                // Refresh image lists
-                console.log('🔄 [Frontend] Refreshing image lists...');
-                getImageLists().then(setImageLists);
-                // Reset file input
-                const fileInput = document.getElementById('file-upload') as HTMLInputElement;
-                if (fileInput) fileInput.value = '';
-            } else {
-                console.error('❌ [Frontend] Upload failed:', result.error);
-
-                // Show user-friendly error messages
-                let errorMessage = result.error;
-                if (result.error.includes('Bucket not found')) {
-                    errorMessage = 'Storage bucket not found. Please create the "codenames-images" bucket in your Supabase Storage dashboard.';
-                } else if (result.error.includes('already exists')) {
-                    errorMessage = 'Group name already exists. Try a different name or add to existing group.';
-                }
-
-                setUploadProgress(`Error: ${errorMessage}`);
             }
-        } catch (error) {
-            console.error('💥 [Frontend] Unexpected error:', error);
-            setUploadProgress('Error uploading images');
-        } finally {
-            setIsUploading(false);
-            console.log('🏁 [Frontend] Upload process completed');
+            getImageLists().then(setImageLists);
+            const fileInput = document.getElementById('file-upload') as HTMLInputElement;
+            if (fileInput) fileInput.value = '';
         }
+        setIsUploading(false);
     };
 
     // Create new list function
@@ -565,24 +479,24 @@ export default function CodenamesPage() {
     };
 
     return (
-        <main className="h-screen w-screen flex flex-col items-center py-8 overflow-y-auto bg-[#fafafa] dark:bg-gray-950">
-            <div className="w-full max-w-6xl px-8 mb-8 flex justify-between items-center">
+        <main className="h-dvh w-screen flex flex-col items-center py-4 sm:py-8 overflow-y-auto overflow-x-hidden bg-[#fafafa] dark:bg-gray-950">
+            <div className="w-full max-w-6xl px-3 sm:px-8 mb-4 sm:mb-8 flex justify-between items-center gap-2">
                 <Link
                     href="/"
                     className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-semibold"
                 >
                     Home
                 </Link>
-                <h1 className="text-6xl font-bold text-gray-900 dark:text-gray-100">Codenames</h1>
+                <h1 className="text-3xl sm:text-6xl font-bold text-gray-900 dark:text-gray-100">Codenames</h1>
                 <ThemeIconButton />
             </div>
 
-            <div className="w-full max-w-4xl px-8 pb-8">
+            <div className="w-full max-w-4xl px-3 sm:px-8 pb-8">
                 {/* Tab Selection */}
-                <div className="flex gap-4 mb-8">
+                <div className="flex gap-1 sm:gap-4 mb-4 sm:mb-8">
                     <button
                         onClick={() => setActiveTab('join')}
-                        className={`flex-1 px-8 py-4 rounded-t-lg font-semibold text-xl transition-colors ${activeTab === 'join'
+                        className={`flex-1 px-1 sm:px-8 py-3 sm:py-4 rounded-t-lg font-semibold text-sm sm:text-xl transition-colors ${activeTab === 'join'
                             ? 'bg-blue-600 text-white'
                             : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                             }`}
@@ -591,7 +505,7 @@ export default function CodenamesPage() {
                     </button>
                     <button
                         onClick={() => setActiveTab('create')}
-                        className={`flex-1 px-8 py-4 rounded-t-lg font-semibold text-xl transition-colors ${activeTab === 'create'
+                        className={`flex-1 px-1 sm:px-8 py-3 sm:py-4 rounded-t-lg font-semibold text-sm sm:text-xl transition-colors ${activeTab === 'create'
                             ? 'bg-blue-600 text-white'
                             : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                             }`}
@@ -600,7 +514,7 @@ export default function CodenamesPage() {
                     </button>
                     <button
                         onClick={() => setActiveTab('manage')}
-                        className={`flex-1 px-8 py-4 rounded-t-lg font-semibold text-xl transition-colors ${activeTab === 'manage'
+                        className={`flex-1 px-1 sm:px-8 py-3 sm:py-4 rounded-t-lg font-semibold text-sm sm:text-xl transition-colors ${activeTab === 'manage'
                             ? 'bg-orange-600 text-white'
                             : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                             }`}
@@ -611,7 +525,7 @@ export default function CodenamesPage() {
 
                 {/* Join Section */}
                 {activeTab === 'join' && (
-                    <div className="bg-gray-50 dark:bg-gray-800 rounded-b-lg p-8 flex flex-col gap-6">
+                    <div className="bg-gray-50 dark:bg-gray-800 rounded-b-lg p-4 sm:p-8 flex flex-col gap-6">
                         <div>
                             <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                 Game Code:
@@ -667,7 +581,7 @@ export default function CodenamesPage() {
 
                 {/* Create Section */}
                 {activeTab === 'create' && (
-                    <div className="bg-gray-50 dark:bg-gray-800 rounded-b-lg p-8 flex flex-col gap-6">
+                    <div className="bg-gray-50 dark:bg-gray-800 rounded-b-lg p-4 sm:p-8 flex flex-col gap-6">
                         <div>
                             <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                 View:
@@ -770,17 +684,18 @@ export default function CodenamesPage() {
 
                 {/* Manage Section */}
                 {activeTab === 'manage' && (
-                    <div className="bg-gray-50 dark:bg-gray-800 rounded-b-lg p-8 flex flex-col gap-8">
+                    <div className="bg-gray-50 dark:bg-gray-800 rounded-b-lg p-4 sm:p-8 flex flex-col gap-5 sm:gap-8">
+                        {!linkedList && (<>
                         <div className="text-center">
                             <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2">Manage Lists & Upload</h3>
                             <p className="text-gray-600 dark:text-gray-300">Edit word lists, manage images, and upload new content</p>
                         </div>
 
                         {/* Sub-tabs for Manage section */}
-                        <div className="flex gap-4 justify-center">
+                        <div className="flex gap-2 sm:gap-4 justify-center">
                             <button
                                 onClick={() => setManageSubTab('lists')}
-                                className={`px-6 py-3 rounded-lg font-semibold text-lg transition-colors ${manageSubTab === 'lists'
+                                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-lg font-semibold text-sm sm:text-lg transition-colors ${manageSubTab === 'lists'
                                     ? 'bg-blue-600 text-white'
                                     : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                     }`}
@@ -789,7 +704,7 @@ export default function CodenamesPage() {
                             </button>
                             <button
                                 onClick={() => setManageSubTab('create')}
-                                className={`px-6 py-3 rounded-lg font-semibold text-lg transition-colors ${manageSubTab === 'create'
+                                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-lg font-semibold text-sm sm:text-lg transition-colors ${manageSubTab === 'create'
                                     ? 'bg-purple-600 text-white'
                                     : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                     }`}
@@ -798,7 +713,7 @@ export default function CodenamesPage() {
                             </button>
                             <button
                                 onClick={() => setManageSubTab('upload')}
-                                className={`px-6 py-3 rounded-lg font-semibold text-lg transition-colors ${manageSubTab === 'upload'
+                                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-lg font-semibold text-sm sm:text-lg transition-colors ${manageSubTab === 'upload'
                                     ? 'bg-green-600 text-white'
                                     : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                     }`}
@@ -806,10 +721,11 @@ export default function CodenamesPage() {
                                 Upload Images
                             </button>
                         </div>
+                        </>)}
 
                         {/* Manage Lists Sub-section */}
                         {manageSubTab === 'lists' && (
-                            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+                            <div className="bg-white dark:bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
                                 {/* Combined List Selector */}
                                 <div className="mb-6">
                                     <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
@@ -1026,7 +942,7 @@ export default function CodenamesPage() {
 
                         {/* Create List Sub-section */}
                         {manageSubTab === 'create' && (
-                            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+                            <div className="bg-white dark:bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
                                 <div className="text-center mb-6">
                                     <h4 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Create New List</h4>
                                     <p className="text-gray-600 dark:text-gray-300">Create a new word list or image list for your games</p>
@@ -1116,120 +1032,142 @@ export default function CodenamesPage() {
 
                         {/* Upload Images Sub-section */}
                         {manageSubTab === 'upload' && (
-                            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-                                <div className="text-center mb-6">
-                                    <h4 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Upload Your Own Images</h4>
-                                    <p className="text-gray-600 dark:text-gray-300">Create custom image sets for your Codenames games</p>
-                                </div>
-
-                                <div>
-                                    <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
-                                        Upload Mode:
-                                    </label>
-                                    <div className="flex gap-4">
+                            <div className="bg-white dark:bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700 flex flex-col gap-5">
+                                {linkedList ? (
+                                    <div className="text-center">
+                                        <h4 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-1">📷 Add photos</h4>
+                                        <p className="text-lg text-gray-600 dark:text-gray-300">
+                                            to <span className="font-semibold text-gray-900 dark:text-white">{linkedListName || 'this list'}</span>
+                                        </p>
                                         <button
-                                            onClick={() => setUploadMode('new')}
-                                            className={`flex-1 px-4 py-3 rounded-lg font-semibold text-lg transition-colors ${uploadMode === 'new'
-                                                ? 'bg-green-600 text-white'
-                                                : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
-                                                }`}
+                                            onClick={() => {
+                                                setLinkedList('');
+                                                window.history.replaceState(null, '', '/codenames');
+                                            }}
+                                            className="mt-2 text-sm text-blue-600 dark:text-blue-400 underline"
                                         >
-                                            Create New Group
-                                        </button>
-                                        <button
-                                            onClick={() => setUploadMode('existing')}
-                                            className={`flex-1 px-4 py-3 rounded-lg font-semibold text-lg transition-colors ${uploadMode === 'existing'
-                                                ? 'bg-blue-600 text-white'
-                                                : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
-                                                }`}
-                                        >
-                                            Add to Existing Group
+                                            Choose a different list
                                         </button>
                                     </div>
-                                </div>
+                                ) : (
+                                    <>
+                                        <div className="text-center">
+                                            <h4 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-1">Upload Your Own Images</h4>
+                                            <p className="text-gray-600 dark:text-gray-300">Create custom image sets for your Codenames games</p>
+                                        </div>
 
-                                {uploadMode === 'new' && (
-                                    <div>
-                                        <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
-                                            New Group Name:
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={groupName}
-                                            onChange={(e) => setGroupName(e.target.value)}
-                                            placeholder="e.g., Family Vacation 2024"
-                                            className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-lg dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
-                                            maxLength={100}
-                                        />
-                                    </div>
-                                )}
+                                        <div>
+                                            <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
+                                                Upload Mode:
+                                            </label>
+                                            <div className="flex gap-2 sm:gap-4">
+                                                <button
+                                                    onClick={() => setUploadMode('new')}
+                                                    className={`flex-1 px-3 sm:px-4 py-3 rounded-lg font-semibold text-base sm:text-lg transition-colors ${uploadMode === 'new'
+                                                        ? 'bg-green-600 text-white'
+                                                        : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
+                                                        }`}
+                                                >
+                                                    New Group
+                                                </button>
+                                                <button
+                                                    onClick={() => setUploadMode('existing')}
+                                                    className={`flex-1 px-3 sm:px-4 py-3 rounded-lg font-semibold text-base sm:text-lg transition-colors ${uploadMode === 'existing'
+                                                        ? 'bg-blue-600 text-white'
+                                                        : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
+                                                        }`}
+                                                >
+                                                    Existing Group
+                                                </button>
+                                            </div>
+                                        </div>
 
-                                {uploadMode === 'existing' && (
-                                    <div>
-                                        <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
-                                            Select Existing Group:
-                                        </label>
-                                        <select
-                                            value={selectedGroupId}
-                                            onChange={(e) => setSelectedGroupId(e.target.value)}
-                                            className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-lg dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
-                                        >
-                                            <option value="">Choose an existing group...</option>
-                                            {imageLists
-                                                .filter(group => group.is_user_created)
-                                                .map((group) => (
-                                                    <option key={group.folder} value={group.folder}>
-                                                        {group.name}
-                                                    </option>
-                                                ))}
-                                        </select>
-                                        {imageLists.filter(group => group.is_user_created).length === 0 && (
-                                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                                                No custom groups yet. Create a new group first!
-                                            </p>
+                                        {uploadMode === 'new' && (
+                                            <div>
+                                                <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
+                                                    New Group Name:
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={groupName}
+                                                    onChange={(e) => setGroupName(e.target.value)}
+                                                    placeholder="e.g., Family Vacation 2024"
+                                                    className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-lg dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
+                                                    maxLength={100}
+                                                />
+                                            </div>
                                         )}
-                                    </div>
+
+                                        {uploadMode === 'existing' && (
+                                            <div>
+                                                <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
+                                                    Select Existing Group:
+                                                </label>
+                                                <select
+                                                    value={selectedGroupId}
+                                                    onChange={(e) => setSelectedGroupId(e.target.value)}
+                                                    className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-lg dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
+                                                >
+                                                    <option value="">Choose an existing group...</option>
+                                                    {imageLists
+                                                        .filter(group => group.is_user_created)
+                                                        .map((group) => (
+                                                            <option key={group.folder} value={group.folder}>
+                                                                {group.name}
+                                                            </option>
+                                                        ))}
+                                                </select>
+                                                {imageLists.filter(group => group.is_user_created).length === 0 && (
+                                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                                                        No custom groups yet. Create a new group first!
+                                                    </p>
+                                                )}
+                                                {selectedGroupId && (
+                                                    <div className="mt-3">
+                                                        <ShareListLink folder={selectedGroupId} name={imageLists.find(l => l.folder === selectedGroupId)?.name ?? ''} />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </>
                                 )}
 
                                 <div>
-                                    <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
-                                        Select Images:
-                                    </label>
                                     <input
                                         id="file-upload"
                                         type="file"
                                         multiple
                                         accept="image/*"
                                         onChange={handleFileSelect}
-                                        className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-lg file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:text-gray-100 dark:placeholder-gray-500 dark:bg-gray-800"
+                                        className="hidden"
                                     />
-                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                                        Supported formats: JPG, PNG, GIF, WebP, HEIC (max 5MB each)
-                                    </p>
+                                    <label
+                                        htmlFor="file-upload"
+                                        className="flex flex-col items-center justify-center gap-1 w-full px-4 py-8 rounded-xl border-2 border-dashed border-blue-400 dark:border-blue-600 bg-blue-50 dark:bg-blue-950/30 text-blue-800 dark:text-blue-200 cursor-pointer active:scale-[0.99] transition-transform select-none"
+                                    >
+                                        <span className="text-4xl">📷</span>
+                                        <span className="text-xl font-bold">
+                                            {selectedFiles.length > 0 ? `${selectedFiles.length} photo${selectedFiles.length === 1 ? '' : 's'} chosen` : 'Choose photos'}
+                                        </span>
+                                        <span className="text-sm opacity-80 text-center">
+                                            {selectedFiles.length > 0 ? 'Tap to pick again' : 'Pick as many as you like from your camera roll'}
+                                        </span>
+                                    </label>
                                 </div>
 
                                 {selectedFiles.length > 0 && (
                                     <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
                                         <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">
                                             Selected Files ({selectedFiles.length})
-                                            {selectedFiles.some(file => file.size > 5 * 1024 * 1024) && (
-                                                <span className="text-orange-600 dark:text-orange-400 text-sm ml-2">
-                                                    • Large files will be compressed
-                                                </span>
-                                            )}
                                         </h4>
                                         <div className="max-h-32 overflow-y-auto">
                                             <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
                                                 {selectedFiles.map((file, index) => {
                                                     const sizeMB = file.size / 1024 / 1024;
-                                                    const willCompress = sizeMB > 5;
                                                     return (
                                                         <li key={index} className="flex justify-between items-center">
                                                             <span className="truncate mr-2">{file.name}</span>
-                                                            <span className={`text-xs ${willCompress ? 'text-orange-600 dark:text-orange-400' : ''}`}>
-                                                                {sizeMB.toFixed(2)} MB
-                                                                {willCompress && ' → compressed'}
-                                                            </span>
+                                                            <span className="text-xs shrink-0">{sizeMB.toFixed(1)} MB</span>
                                                         </li>
                                                     );
                                                 })}
@@ -1239,13 +1177,13 @@ export default function CodenamesPage() {
                                 )}
 
                                 {uploadProgress && (
-                                    <div className={`p-4 rounded-lg ${uploadProgress.includes('Success')
+                                    <div className={`p-4 rounded-lg ${(uploadProgress.includes('Success') || uploadProgress.startsWith('Added'))
                                         ? 'bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800'
                                         : uploadProgress.includes('Error')
                                             ? 'bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800'
                                             : 'bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800'
                                         }`}>
-                                        <p className={`font-semibold ${uploadProgress.includes('Success')
+                                        <p className={`font-semibold ${(uploadProgress.includes('Success') || uploadProgress.startsWith('Added'))
                                             ? 'text-green-800 dark:text-green-200'
                                             : uploadProgress.includes('Error')
                                                 ? 'text-red-800 dark:text-red-200'
@@ -1259,12 +1197,12 @@ export default function CodenamesPage() {
                                 <button
                                     onClick={handleUpload}
                                     disabled={!canUpload || isUploading}
-                                    className={`px-8 py-4 rounded-lg font-semibold text-xl transition-colors ${canUpload && !isUploading
+                                    className={`w-full px-8 py-4 rounded-lg font-semibold text-xl transition-colors ${canUpload && !isUploading
                                         ? 'bg-green-600 text-white hover:bg-green-700'
                                         : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                                         }`}
                                 >
-                                    {isUploading ? 'Uploading...' : 'Upload Images'}
+                                    {isUploading ? 'Uploading…' : selectedFiles.length > 0 ? `Upload ${selectedFiles.length} Photo${selectedFiles.length === 1 ? '' : 's'}` : 'Upload Photos'}
                                 </button>
 
                                 <div className="text-sm text-gray-600 dark:text-gray-300 bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">

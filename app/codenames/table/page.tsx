@@ -111,7 +111,7 @@ function TableViewContent() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [loading, setLoading] = useState(true);
   const [gifsFrozen, setGifsFrozen] = useState(true);
-  const [jumboView, setJumboView] = useState(false);
+  const [jumboView, setJumboView] = useState(true); // fill the screen by default
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
   const [showWordsTwice, setShowWordsTwice] = useState(false);
   const [cardRotation, setCardRotation] = useState(0); // 0, 90, 180, 270 degrees

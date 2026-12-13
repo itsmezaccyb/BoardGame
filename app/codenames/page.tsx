@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ThemeIconButton } from '@/lib/codenames/theme';
+import { ShareListLink } from '@/components/codenames/ShareListLink';
 import Link from 'next/link';
 import { getWordLists, type WordListInfo } from '@/lib/codenames/words';
 import { getImageLists, type ImageListInfo } from '@/lib/codenames/images';
@@ -959,6 +960,10 @@ export default function CodenamesPage() {
                                                 <h4 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
                                                     Images in &quot;{imageLists.find(l => l.folder === selectedList)?.name}&quot;
                                                 </h4>
+
+                                                {imageLists.find(l => l.folder === selectedList)?.is_user_created && (
+                                                    <ShareListLink folder={selectedList} name={imageLists.find(l => l.folder === selectedList)?.name ?? ''} />
+                                                )}
 
                                                 {isLoading ? (
                                                     <div className="text-center py-4">

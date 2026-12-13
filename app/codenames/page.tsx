@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { ThemeIconButton } from '@/lib/codenames/theme';
 import Link from 'next/link';
 import { getWordLists, type WordListInfo } from '@/lib/codenames/words';
 import { getImageLists, type ImageListInfo } from '@/lib/codenames/images';
@@ -563,7 +564,7 @@ export default function CodenamesPage() {
     };
 
     return (
-        <main className="h-screen w-screen flex flex-col items-center py-8 overflow-y-auto" style={{ backgroundColor: '#fafafa' }}>
+        <main className="h-screen w-screen flex flex-col items-center py-8 overflow-y-auto bg-[#fafafa] dark:bg-gray-950">
             <div className="w-full max-w-6xl px-8 mb-8 flex justify-between items-center">
                 <Link
                     href="/"
@@ -571,8 +572,8 @@ export default function CodenamesPage() {
                 >
                     Home
                 </Link>
-                <h1 className="text-6xl font-bold text-gray-900">Codenames</h1>
-                <div className="w-20"></div> {/* Spacer for centering */}
+                <h1 className="text-6xl font-bold text-gray-900 dark:text-gray-100">Codenames</h1>
+                <ThemeIconButton />
             </div>
 
             <div className="w-full max-w-4xl px-8 pb-8">
@@ -582,7 +583,7 @@ export default function CodenamesPage() {
                         onClick={() => setActiveTab('join')}
                         className={`flex-1 px-8 py-4 rounded-t-lg font-semibold text-xl transition-colors ${activeTab === 'join'
                             ? 'bg-blue-600 text-white'
-                            : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                            : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                             }`}
                     >
                         Join Game
@@ -591,7 +592,7 @@ export default function CodenamesPage() {
                         onClick={() => setActiveTab('create')}
                         className={`flex-1 px-8 py-4 rounded-t-lg font-semibold text-xl transition-colors ${activeTab === 'create'
                             ? 'bg-blue-600 text-white'
-                            : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                            : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                             }`}
                     >
                         Create Game
@@ -600,7 +601,7 @@ export default function CodenamesPage() {
                         onClick={() => setActiveTab('manage')}
                         className={`flex-1 px-8 py-4 rounded-t-lg font-semibold text-xl transition-colors ${activeTab === 'manage'
                             ? 'bg-orange-600 text-white'
-                            : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                            : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                             }`}
                     >
                         Manage Lists
@@ -609,9 +610,9 @@ export default function CodenamesPage() {
 
                 {/* Join Section */}
                 {activeTab === 'join' && (
-                    <div className="bg-gray-50 rounded-b-lg p-8 flex flex-col gap-6">
+                    <div className="bg-gray-50 dark:bg-gray-800 rounded-b-lg p-8 flex flex-col gap-6">
                         <div>
-                            <label className="block text-lg font-semibold text-gray-800 mb-2">
+                            <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                 Game Code:
                             </label>
                             <input
@@ -619,13 +620,13 @@ export default function CodenamesPage() {
                                 value={joinCode}
                                 onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                                 placeholder="Enter 6-character code"
-                                className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 text-lg uppercase font-mono"
+                                className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-lg uppercase font-mono dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
                                 maxLength={6}
                             />
                         </div>
 
                         <div>
-                            <label className="block text-lg font-semibold text-gray-800 mb-2">
+                            <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                 View:
                             </label>
                             <div className="flex gap-4">
@@ -633,7 +634,7 @@ export default function CodenamesPage() {
                                     onClick={() => setJoinView('table')}
                                     className={`flex-1 px-8 py-4 rounded-lg font-semibold text-lg transition-colors ${joinView === 'table'
                                         ? 'bg-blue-600 text-white'
-                                        : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                        : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                         }`}
                                 >
                                     Table
@@ -642,7 +643,7 @@ export default function CodenamesPage() {
                                     onClick={() => setJoinView('spymaster')}
                                     className={`flex-1 px-8 py-4 rounded-lg font-semibold text-lg transition-colors ${joinView === 'spymaster'
                                         ? 'bg-blue-600 text-white'
-                                        : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                        : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                         }`}
                                 >
                                     Spymaster
@@ -655,7 +656,7 @@ export default function CodenamesPage() {
                             disabled={!canJoin}
                             className={`px-8 py-4 rounded-lg font-semibold text-xl transition-colors ${canJoin
                                 ? 'bg-blue-600 text-white hover:bg-blue-700'
-                                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                                 }`}
                         >
                             Join Game
@@ -665,9 +666,9 @@ export default function CodenamesPage() {
 
                 {/* Create Section */}
                 {activeTab === 'create' && (
-                    <div className="bg-gray-50 rounded-b-lg p-8 flex flex-col gap-6">
+                    <div className="bg-gray-50 dark:bg-gray-800 rounded-b-lg p-8 flex flex-col gap-6">
                         <div>
-                            <label className="block text-lg font-semibold text-gray-800 mb-2">
+                            <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                 View:
                             </label>
                             <div className="flex gap-4">
@@ -675,7 +676,7 @@ export default function CodenamesPage() {
                                     onClick={() => setCreateView('table')}
                                     className={`flex-1 px-8 py-4 rounded-lg font-semibold text-lg transition-colors ${createView === 'table'
                                         ? 'bg-blue-600 text-white'
-                                        : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                        : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                         }`}
                                 >
                                     Table
@@ -684,7 +685,7 @@ export default function CodenamesPage() {
                                     onClick={() => setCreateView('spymaster')}
                                     className={`flex-1 px-8 py-4 rounded-lg font-semibold text-lg transition-colors ${createView === 'spymaster'
                                         ? 'bg-blue-600 text-white'
-                                        : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                        : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                         }`}
                                 >
                                     Spymaster
@@ -693,7 +694,7 @@ export default function CodenamesPage() {
                         </div>
 
                         <div>
-                            <label className="block text-lg font-semibold text-gray-800 mb-2">
+                            <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                 Mode:
                             </label>
                             <div className="flex gap-4">
@@ -704,7 +705,7 @@ export default function CodenamesPage() {
                                     }}
                                     className={`flex-1 px-8 py-4 rounded-lg font-semibold text-lg transition-colors ${createMode === 'word'
                                         ? 'bg-green-600 text-white'
-                                        : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                        : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                         }`}
                                 >
                                     Words
@@ -716,7 +717,7 @@ export default function CodenamesPage() {
                                     }}
                                     className={`flex-1 px-8 py-4 rounded-lg font-semibold text-lg transition-colors ${createMode === 'image'
                                         ? 'bg-green-600 text-white'
-                                        : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                        : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                         }`}
                                 >
                                     Images
@@ -726,13 +727,13 @@ export default function CodenamesPage() {
 
                         {availableVariants.length > 0 && (
                             <div>
-                                <label className="block text-lg font-semibold text-gray-800 mb-2">
+                                <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                     Select {createMode === 'word' ? 'Word List' : 'Image Set'}:
                                 </label>
                                 <select
                                     value={createVariant}
                                     onChange={(e) => setCreateVariant(e.target.value)}
-                                    className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 text-lg"
+                                    className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-lg dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
                                 >
                                     <option value="">Choose a {createMode === 'word' ? 'word list' : 'image set'}...</option>
                                     {availableVariants.map((variant) => {
@@ -758,7 +759,7 @@ export default function CodenamesPage() {
                             disabled={!canCreate}
                             className={`px-8 py-4 rounded-lg font-semibold text-xl transition-colors ${canCreate
                                 ? 'bg-blue-600 text-white hover:bg-blue-700'
-                                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                                 }`}
                         >
                             Create Game
@@ -768,10 +769,10 @@ export default function CodenamesPage() {
 
                 {/* Manage Section */}
                 {activeTab === 'manage' && (
-                    <div className="bg-gray-50 rounded-b-lg p-8 flex flex-col gap-8">
+                    <div className="bg-gray-50 dark:bg-gray-800 rounded-b-lg p-8 flex flex-col gap-8">
                         <div className="text-center">
-                            <h3 className="text-2xl font-bold text-gray-800 mb-2">Manage Lists & Upload</h3>
-                            <p className="text-gray-600">Edit word lists, manage images, and upload new content</p>
+                            <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2">Manage Lists & Upload</h3>
+                            <p className="text-gray-600 dark:text-gray-300">Edit word lists, manage images, and upload new content</p>
                         </div>
 
                         {/* Sub-tabs for Manage section */}
@@ -780,7 +781,7 @@ export default function CodenamesPage() {
                                 onClick={() => setManageSubTab('lists')}
                                 className={`px-6 py-3 rounded-lg font-semibold text-lg transition-colors ${manageSubTab === 'lists'
                                     ? 'bg-blue-600 text-white'
-                                    : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                    : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                     }`}
                             >
                                 Manage Lists
@@ -789,7 +790,7 @@ export default function CodenamesPage() {
                                 onClick={() => setManageSubTab('create')}
                                 className={`px-6 py-3 rounded-lg font-semibold text-lg transition-colors ${manageSubTab === 'create'
                                     ? 'bg-purple-600 text-white'
-                                    : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                    : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                     }`}
                             >
                                 Create List
@@ -798,7 +799,7 @@ export default function CodenamesPage() {
                                 onClick={() => setManageSubTab('upload')}
                                 className={`px-6 py-3 rounded-lg font-semibold text-lg transition-colors ${manageSubTab === 'upload'
                                     ? 'bg-green-600 text-white'
-                                    : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                    : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                     }`}
                             >
                                 Upload Images
@@ -807,16 +808,16 @@ export default function CodenamesPage() {
 
                         {/* Manage Lists Sub-section */}
                         {manageSubTab === 'lists' && (
-                            <div className="bg-white rounded-lg p-6 border border-gray-200">
+                            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
                                 {/* Combined List Selector */}
                                 <div className="mb-6">
-                                    <label className="block text-lg font-semibold text-gray-800 mb-2">
+                                    <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                         Select a List to Manage:
                                     </label>
                                     <select
                                         value={selectedListType && selectedList ? `${selectedListType}:${selectedList}` : ''}
                                         onChange={(e) => handleListSelection(e.target.value)}
-                                        className="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg"
+                                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
                                     >
                                         <option value="">Choose a list to manage...</option>
                                         <optgroup label="Word Lists">
@@ -843,14 +844,14 @@ export default function CodenamesPage() {
                                     <div>
                                         {selectedListType === 'word' ? (
                                             <div>
-                                                <h4 className="text-xl font-semibold text-gray-800 mb-4">
+                                                <h4 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
                                                     Words in &quot;{wordLists.find(l => l.filename === selectedList)?.name}&quot;
                                                 </h4>
 
                                                 {isLoading ? (
                                                     <div className="text-center py-4">
                                                         <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-                                                        <p className="text-gray-600 mt-2">Loading words...</p>
+                                                        <p className="text-gray-600 dark:text-gray-300 mt-2">Loading words...</p>
                                                     </div>
                                                 ) : (
                                                     <div>
@@ -860,7 +861,7 @@ export default function CodenamesPage() {
                                                                 onClick={() => setIsBulkMode(false)}
                                                                 className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${!isBulkMode
                                                                     ? 'bg-blue-600 text-white'
-                                                                    : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                                                    : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                                                     }`}
                                                             >
                                                                 Single Word
@@ -869,7 +870,7 @@ export default function CodenamesPage() {
                                                                 onClick={() => setIsBulkMode(true)}
                                                                 className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${isBulkMode
                                                                     ? 'bg-blue-600 text-white'
-                                                                    : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                                                    : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                                                     }`}
                                                             >
                                                                 Bulk Add
@@ -884,7 +885,7 @@ export default function CodenamesPage() {
                                                                     value={newWord}
                                                                     onChange={(e) => setNewWord(e.target.value)}
                                                                     placeholder="Enter a new word"
-                                                                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                                    className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
                                                                     onKeyPress={(e) => e.key === 'Enter' && addWord()}
                                                                 />
                                                                 <button
@@ -901,7 +902,7 @@ export default function CodenamesPage() {
                                                                     value={bulkAddWords}
                                                                     onChange={(e) => setBulkAddWords(e.target.value)}
                                                                     placeholder="Paste words separated by commas&#10;e.g., apple, banana, cherry"
-                                                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
                                                                     rows={3}
                                                                     maxLength={5000}
                                                                 />
@@ -913,7 +914,7 @@ export default function CodenamesPage() {
                                                                     >
                                                                         Add Words
                                                                     </button>
-                                                                    <span className="text-sm text-gray-600 self-center">
+                                                                    <span className="text-sm text-gray-600 dark:text-gray-300 self-center">
                                                                         {bulkAddWords.trim() ?
                                                                             `${bulkAddWords.split(',').map(w => w.trim()).filter(w => w.length > 0).length} words detected`
                                                                             : 'Paste comma-separated words'
@@ -926,15 +927,15 @@ export default function CodenamesPage() {
                                                         {/* Words List */}
                                                         <div className="max-h-64 overflow-y-auto border rounded-md">
                                                             {wordListWords.length === 0 ? (
-                                                                <p className="text-gray-500 text-center py-4">No words in this list yet.</p>
+                                                                <p className="text-gray-500 dark:text-gray-400 text-center py-4">No words in this list yet.</p>
                                                             ) : (
-                                                                <ul className="divide-y divide-gray-200">
+                                                                <ul className="divide-y divide-gray-200 dark:divide-gray-700">
                                                                     {wordListWords.map((word) => (
                                                                         <li key={word.id} className="flex justify-between items-center px-4 py-3">
-                                                                            <span className="text-gray-800">{word.word.toUpperCase()}</span>
+                                                                            <span className="text-gray-800 dark:text-gray-100">{word.word.toUpperCase()}</span>
                                                                             <button
                                                                                 onClick={() => removeWord(word.id)}
-                                                                                className="text-red-600 hover:text-red-800 p-1"
+                                                                                className="text-red-600 dark:text-red-400 hover:text-red-800 p-1"
                                                                                 title="Remove word"
                                                                             >
                                                                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -947,7 +948,7 @@ export default function CodenamesPage() {
                                                             )}
                                                         </div>
 
-                                                        <p className="text-sm text-gray-600 mt-2">
+                                                        <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
                                                             Total words: {wordListWords.length}
                                                         </p>
                                                     </div>
@@ -955,25 +956,25 @@ export default function CodenamesPage() {
                                             </div>
                                         ) : (
                                             <div>
-                                                <h4 className="text-xl font-semibold text-gray-800 mb-4">
+                                                <h4 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
                                                     Images in &quot;{imageLists.find(l => l.folder === selectedList)?.name}&quot;
                                                 </h4>
 
                                                 {isLoading ? (
                                                     <div className="text-center py-4">
                                                         <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-                                                        <p className="text-gray-600 mt-2">Loading images...</p>
+                                                        <p className="text-gray-600 dark:text-gray-300 mt-2">Loading images...</p>
                                                     </div>
                                                 ) : (
                                                     <div>
                                                         {/* Images Grid */}
                                                         <div className="max-h-96 overflow-y-auto">
                                                             {imageListImages.length === 0 ? (
-                                                                <p className="text-gray-500 text-center py-8">No images in this list yet.</p>
+                                                                <p className="text-gray-500 dark:text-gray-400 text-center py-8">No images in this list yet.</p>
                                                             ) : (
                                                                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                                                                     {imageListImages.map((image) => (
-                                                                        <div key={image.id} className="relative group border border-gray-200 rounded-lg overflow-hidden">
+                                                                        <div key={image.id} className="relative group border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
                                                                             <img
                                                                                 src={image.image_path}
                                                                                 alt={image.original_filename}
@@ -1000,12 +1001,12 @@ export default function CodenamesPage() {
                                                             )}
                                                         </div>
 
-                                                        <p className="text-sm text-gray-600 mt-2">
+                                                        <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
                                                             Total images: {imageListImages.length}
                                                         </p>
 
-                                                        <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
-                                                            <p className="text-sm text-yellow-800">
+                                                        <div className="mt-4 p-3 bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-200 dark:border-yellow-800 rounded-md">
+                                                            <p className="text-sm text-yellow-800 dark:text-yellow-200">
                                                                 <strong>Warning:</strong> Removing images is permanent and cannot be undone. Make sure you want to delete these images before proceeding.
                                                             </p>
                                                         </div>
@@ -1020,14 +1021,14 @@ export default function CodenamesPage() {
 
                         {/* Create List Sub-section */}
                         {manageSubTab === 'create' && (
-                            <div className="bg-white rounded-lg p-6 border border-gray-200">
+                            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
                                 <div className="text-center mb-6">
-                                    <h4 className="text-xl font-bold text-gray-800 mb-2">Create New List</h4>
-                                    <p className="text-gray-600">Create a new word list or image list for your games</p>
+                                    <h4 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Create New List</h4>
+                                    <p className="text-gray-600 dark:text-gray-300">Create a new word list or image list for your games</p>
                                 </div>
 
                                 <div>
-                                    <label className="block text-lg font-semibold text-gray-800 mb-2">
+                                    <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                         List Type:
                                     </label>
                                     <div className="flex gap-4">
@@ -1035,7 +1036,7 @@ export default function CodenamesPage() {
                                             onClick={() => setCreateListType('word')}
                                             className={`flex-1 px-4 py-3 rounded-lg font-semibold text-lg transition-colors ${createListType === 'word'
                                                 ? 'bg-blue-600 text-white'
-                                                : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                                : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                                 }`}
                                         >
                                             📝 Word List
@@ -1044,7 +1045,7 @@ export default function CodenamesPage() {
                                             onClick={() => setCreateListType('image')}
                                             className={`flex-1 px-4 py-3 rounded-lg font-semibold text-lg transition-colors ${createListType === 'image'
                                                 ? 'bg-green-600 text-white'
-                                                : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                                : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                                 }`}
                                         >
                                             🖼️ Image List
@@ -1053,7 +1054,7 @@ export default function CodenamesPage() {
                                 </div>
 
                                 <div className="mt-6">
-                                    <label className="block text-lg font-semibold text-gray-800 mb-2">
+                                    <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                         List Name:
                                     </label>
                                     <input
@@ -1061,33 +1062,33 @@ export default function CodenamesPage() {
                                         value={newListName}
                                         onChange={(e) => setNewListName(e.target.value)}
                                         placeholder={createListType === 'word' ? 'e.g., Custom Words' : 'e.g., Family Photos'}
-                                        className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 text-lg"
+                                        className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-lg dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
                                         maxLength={100}
                                     />
                                 </div>
 
                                 {createListType === 'word' && (
                                     <div className="mt-4">
-                                        <label className="block text-lg font-semibold text-gray-800 mb-2">
+                                        <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                             Words (comma-separated):
                                         </label>
                                         <textarea
                                             value={bulkWords}
                                             onChange={(e) => setBulkWords(e.target.value)}
                                             placeholder="e.g., apple, banana, cherry, dog, elephant"
-                                            className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 text-lg"
+                                            className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-lg dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
                                             rows={4}
                                             maxLength={10000}
                                         />
-                                        <p className="text-sm text-gray-600 mt-1">
+                                        <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
                                             Paste or type words separated by commas. Extra spaces will be automatically removed.
                                         </p>
                                     </div>
                                 )}
 
 
-                                <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                                    <p className="text-sm text-blue-800">
+                                <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg">
+                                    <p className="text-sm text-blue-800 dark:text-blue-200">
                                         <strong>Note:</strong> {createListType === 'word'
                                             ? 'Add words now (comma-separated) or add them later in the "Manage Lists" tab.'
                                             : 'You can upload images to this list after creation in the "Upload Images" tab.'
@@ -1100,7 +1101,7 @@ export default function CodenamesPage() {
                                     disabled={!newListName.trim() || isCreating}
                                     className={`px-8 py-4 rounded-lg font-semibold text-xl transition-colors mt-6 ${newListName.trim() && !isCreating
                                         ? 'bg-purple-600 text-white hover:bg-purple-700'
-                                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                        : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                                         }`}
                                 >
                                     {isCreating ? 'Creating...' : `Create ${createListType === 'word' ? 'Word' : 'Image'} List`}
@@ -1110,14 +1111,14 @@ export default function CodenamesPage() {
 
                         {/* Upload Images Sub-section */}
                         {manageSubTab === 'upload' && (
-                            <div className="bg-white rounded-lg p-6 border border-gray-200">
+                            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
                                 <div className="text-center mb-6">
-                                    <h4 className="text-xl font-bold text-gray-800 mb-2">Upload Your Own Images</h4>
-                                    <p className="text-gray-600">Create custom image sets for your Codenames games</p>
+                                    <h4 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Upload Your Own Images</h4>
+                                    <p className="text-gray-600 dark:text-gray-300">Create custom image sets for your Codenames games</p>
                                 </div>
 
                                 <div>
-                                    <label className="block text-lg font-semibold text-gray-800 mb-2">
+                                    <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                         Upload Mode:
                                     </label>
                                     <div className="flex gap-4">
@@ -1125,7 +1126,7 @@ export default function CodenamesPage() {
                                             onClick={() => setUploadMode('new')}
                                             className={`flex-1 px-4 py-3 rounded-lg font-semibold text-lg transition-colors ${uploadMode === 'new'
                                                 ? 'bg-green-600 text-white'
-                                                : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                                : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                                 }`}
                                         >
                                             Create New Group
@@ -1134,7 +1135,7 @@ export default function CodenamesPage() {
                                             onClick={() => setUploadMode('existing')}
                                             className={`flex-1 px-4 py-3 rounded-lg font-semibold text-lg transition-colors ${uploadMode === 'existing'
                                                 ? 'bg-blue-600 text-white'
-                                                : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                                                : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500'
                                                 }`}
                                         >
                                             Add to Existing Group
@@ -1144,7 +1145,7 @@ export default function CodenamesPage() {
 
                                 {uploadMode === 'new' && (
                                     <div>
-                                        <label className="block text-lg font-semibold text-gray-800 mb-2">
+                                        <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                             New Group Name:
                                         </label>
                                         <input
@@ -1152,7 +1153,7 @@ export default function CodenamesPage() {
                                             value={groupName}
                                             onChange={(e) => setGroupName(e.target.value)}
                                             placeholder="e.g., Family Vacation 2024"
-                                            className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 text-lg"
+                                            className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-lg dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
                                             maxLength={100}
                                         />
                                     </div>
@@ -1160,13 +1161,13 @@ export default function CodenamesPage() {
 
                                 {uploadMode === 'existing' && (
                                     <div>
-                                        <label className="block text-lg font-semibold text-gray-800 mb-2">
+                                        <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                             Select Existing Group:
                                         </label>
                                         <select
                                             value={selectedGroupId}
                                             onChange={(e) => setSelectedGroupId(e.target.value)}
-                                            className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 text-lg"
+                                            className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-lg dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
                                         >
                                             <option value="">Choose an existing group...</option>
                                             {imageLists
@@ -1178,7 +1179,7 @@ export default function CodenamesPage() {
                                                 ))}
                                         </select>
                                         {imageLists.filter(group => group.is_user_created).length === 0 && (
-                                            <p className="text-sm text-gray-500 mt-2">
+                                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
                                                 No custom groups yet. Create a new group first!
                                             </p>
                                         )}
@@ -1186,7 +1187,7 @@ export default function CodenamesPage() {
                                 )}
 
                                 <div>
-                                    <label className="block text-lg font-semibold text-gray-800 mb-2">
+                                    <label className="block text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
                                         Select Images:
                                     </label>
                                     <input
@@ -1195,32 +1196,32 @@ export default function CodenamesPage() {
                                         multiple
                                         accept="image/*"
                                         onChange={handleFileSelect}
-                                        className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 text-lg file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                                        className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-lg file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:text-gray-100 dark:placeholder-gray-500 dark:bg-gray-800"
                                     />
-                                    <p className="text-sm text-gray-500 mt-2">
+                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
                                         Supported formats: JPG, PNG, GIF, WebP, HEIC (max 5MB each)
                                     </p>
                                 </div>
 
                                 {selectedFiles.length > 0 && (
-                                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                                        <h4 className="font-semibold text-blue-800 mb-2">
+                                    <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                                        <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">
                                             Selected Files ({selectedFiles.length})
                                             {selectedFiles.some(file => file.size > 5 * 1024 * 1024) && (
-                                                <span className="text-orange-600 text-sm ml-2">
+                                                <span className="text-orange-600 dark:text-orange-400 text-sm ml-2">
                                                     • Large files will be compressed
                                                 </span>
                                             )}
                                         </h4>
                                         <div className="max-h-32 overflow-y-auto">
-                                            <ul className="text-sm text-blue-700 space-y-1">
+                                            <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
                                                 {selectedFiles.map((file, index) => {
                                                     const sizeMB = file.size / 1024 / 1024;
                                                     const willCompress = sizeMB > 5;
                                                     return (
                                                         <li key={index} className="flex justify-between items-center">
                                                             <span className="truncate mr-2">{file.name}</span>
-                                                            <span className={`text-xs ${willCompress ? 'text-orange-600' : ''}`}>
+                                                            <span className={`text-xs ${willCompress ? 'text-orange-600 dark:text-orange-400' : ''}`}>
                                                                 {sizeMB.toFixed(2)} MB
                                                                 {willCompress && ' → compressed'}
                                                             </span>
@@ -1234,16 +1235,16 @@ export default function CodenamesPage() {
 
                                 {uploadProgress && (
                                     <div className={`p-4 rounded-lg ${uploadProgress.includes('Success')
-                                        ? 'bg-green-50 border border-green-200'
+                                        ? 'bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800'
                                         : uploadProgress.includes('Error')
-                                            ? 'bg-red-50 border border-red-200'
-                                            : 'bg-blue-50 border border-blue-200'
+                                            ? 'bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800'
+                                            : 'bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800'
                                         }`}>
                                         <p className={`font-semibold ${uploadProgress.includes('Success')
-                                            ? 'text-green-800'
+                                            ? 'text-green-800 dark:text-green-200'
                                             : uploadProgress.includes('Error')
-                                                ? 'text-red-800'
-                                                : 'text-blue-800'
+                                                ? 'text-red-800 dark:text-red-200'
+                                                : 'text-blue-800 dark:text-blue-200'
                                             }`}>
                                             {uploadProgress}
                                         </p>
@@ -1255,13 +1256,13 @@ export default function CodenamesPage() {
                                     disabled={!canUpload || isUploading}
                                     className={`px-8 py-4 rounded-lg font-semibold text-xl transition-colors ${canUpload && !isUploading
                                         ? 'bg-green-600 text-white hover:bg-green-700'
-                                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                        : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                                         }`}
                                 >
                                     {isUploading ? 'Uploading...' : 'Upload Images'}
                                 </button>
 
-                                <div className="text-sm text-gray-600 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                                <div className="text-sm text-gray-600 dark:text-gray-300 bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
                                     <strong>Note:</strong> Uploaded images will be available for all players to use in their games.
                                     Make sure you have permission to share these images.
                                 </div>

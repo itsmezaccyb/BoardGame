@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { inchesToPixels } from '@/lib/dimensions';
 import { InteractiveGameSettingsPanel } from '@/components/InteractiveGameSettingsPanel';
+import { DarkModeToggle, useCodenamesTheme } from '@/lib/codenames/theme';
 import { loadWordList, selectWords } from '@/lib/codenames/words';
 import { loadImageList, selectImages } from '@/lib/codenames/images';
 import {
@@ -234,17 +235,17 @@ function TableViewContent() {
 
   if (loading) {
     return (
-      <main className="h-screen w-screen flex items-center justify-center" style={{ backgroundColor: '#fafafa' }}>
-        <p className="text-2xl text-gray-600">Loading game...</p>
+      <main className="h-screen w-screen flex items-center justify-center bg-[#fafafa] dark:bg-gray-950">
+        <p className="text-2xl text-gray-600 dark:text-gray-300">Loading game...</p>
       </main>
     );
   }
 
   if (!gameState) {
     return (
-      <main className="h-screen w-screen flex items-center justify-center" style={{ backgroundColor: '#fafafa' }}>
+      <main className="h-screen w-screen flex items-center justify-center bg-[#fafafa] dark:bg-gray-950">
         <div className="text-center">
-          <p className="text-2xl text-gray-600 mb-4">Error loading game</p>
+          <p className="text-2xl text-gray-600 dark:text-gray-300 mb-4">Error loading game</p>
           <button
             onClick={handleNewGame}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700"
@@ -267,71 +268,72 @@ function TableViewContent() {
   const gridSize = 5 * cardSize + 4 * gap;
 
   return (
-    <main className="h-screen w-screen flex flex-col items-center justify-center overflow-hidden" style={{ backgroundColor: '#fafafa' }}>
+    <main className="h-screen w-screen flex flex-col items-center justify-center overflow-hidden bg-[#fafafa] dark:bg-gray-950">
       <InteractiveGameSettingsPanel>
         {/* Game Info */}
-        <div className="px-4 py-3 border-b border-gray-200 bg-gray-50 rounded-lg">
-          <p className="text-sm text-gray-600 mb-2">
-            Game Code: <span className="font-bold text-gray-900">{gameState.code}</span>
+        <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-lg">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
+            Game Code: <span className="font-bold text-gray-900 dark:text-gray-100">{gameState.code}</span>
           </p>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-gray-600 dark:text-gray-300">
             Starting Team: <span className="font-semibold" style={{ color: CARD_COLORS[gameState.startingTeam] }}>
               {gameState.startingTeam.toUpperCase()}
             </span>
           </p>
         </div>
+        <DarkModeToggle />
         {/* Jumbo View Toggle */}
-        <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between bg-gray-50 rounded-lg">
-          <span className="font-semibold text-gray-900">Jumbo View</span>
+        <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-gray-50 dark:bg-gray-800 rounded-lg">
+          <span className="font-semibold text-gray-900 dark:text-gray-100">Jumbo View</span>
           <button
             onClick={() => setJumboView(!jumboView)}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${jumboView ? 'bg-green-600' : 'bg-gray-300'
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${jumboView ? 'bg-green-600' : 'bg-gray-300 dark:bg-gray-600'
               }`}
             role="switch"
             aria-checked={jumboView}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${jumboView ? 'translate-x-6' : 'translate-x-1'
+              className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-gray-800 transition-transform ${jumboView ? 'translate-x-6' : 'translate-x-1'
                 }`}
             />
           </button>
         </div>
         {mode === 'image' && (
-          <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between bg-gray-50 rounded-lg">
-            <span className="font-semibold text-gray-900">Freeze GIFs</span>
+          <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-gray-50 dark:bg-gray-800 rounded-lg">
+            <span className="font-semibold text-gray-900 dark:text-gray-100">Freeze GIFs</span>
             <button
               onClick={() => setGifsFrozen(!gifsFrozen)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${gifsFrozen ? 'bg-orange-600' : 'bg-gray-300'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${gifsFrozen ? 'bg-orange-600' : 'bg-gray-300 dark:bg-gray-600'
                 }`}
               role="switch"
               aria-checked={gifsFrozen}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${gifsFrozen ? 'translate-x-6' : 'translate-x-1'
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-gray-800 transition-transform ${gifsFrozen ? 'translate-x-6' : 'translate-x-1'
                   }`}
               />
             </button>
           </div>
         )}
         {mode === 'word' && (
-          <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between bg-gray-50 rounded-lg">
-            <span className="font-semibold text-gray-900">Show Words Twice</span>
+          <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-gray-50 dark:bg-gray-800 rounded-lg">
+            <span className="font-semibold text-gray-900 dark:text-gray-100">Show Words Twice</span>
             <button
               onClick={() => setShowWordsTwice(!showWordsTwice)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${showWordsTwice ? 'bg-green-600' : 'bg-gray-300'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${showWordsTwice ? 'bg-green-600' : 'bg-gray-300 dark:bg-gray-600'
                 }`}
               role="switch"
               aria-checked={showWordsTwice}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${showWordsTwice ? 'translate-x-6' : 'translate-x-1'
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-gray-800 transition-transform ${showWordsTwice ? 'translate-x-6' : 'translate-x-1'
                   }`}
               />
             </button>
           </div>
         )}
-        <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between bg-gray-50 rounded-lg">
-          <span className="font-semibold text-gray-900">Rotate Cards ({cardRotation}°)</span>
+        <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-gray-50 dark:bg-gray-800 rounded-lg">
+          <span className="font-semibold text-gray-900 dark:text-gray-100">Rotate Cards ({cardRotation}°)</span>
           <button
             onClick={() => setCardRotation((prev) => (prev + 90) % 360)}
             className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold text-sm"
@@ -416,6 +418,8 @@ function Card({ card, mode, size, gifsFrozen, showWordsTwice, cardRotation, onCl
   const isRevealed = card.revealed;
   const color = CARD_COLORS[card.type];
   const opacity = isRevealed ? 0.9 : 0;
+  const { isDark } = useCodenamesTheme();
+  const textColor = isDark ? '#ececf1' : '#000';
   const [frozenFrame, setFrozenFrame] = useState<string | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const isGif = mode === 'image' && card.content.toLowerCase().endsWith('.gif');
@@ -448,8 +452,8 @@ function Card({ card, mode, size, gifsFrozen, showWordsTwice, cardRotation, onCl
       style={{
         width: `${size}px`,
         height: `${size}px`,
-        backgroundColor: '#f5f5dc',
-        border: '2px solid #333',
+        backgroundColor: isDark ? '#26262b' : '#f5f5dc',
+        border: `2px solid ${isDark ? '#4b4b55' : '#333'}`,
         borderRadius: '8px',
         display: 'flex',
         alignItems: 'center',
@@ -481,7 +485,7 @@ function Card({ card, mode, size, gifsFrozen, showWordsTwice, cardRotation, onCl
                 style={{
                   fontSize: `${size * 0.13}px`,
                   fontWeight: 'bold',
-                  color: '#000',
+                  color: textColor,
                   textAlign: 'center',
                   lineHeight: '1',
                   marginBottom: '13px',
@@ -494,7 +498,7 @@ function Card({ card, mode, size, gifsFrozen, showWordsTwice, cardRotation, onCl
                 style={{
                   fontSize: `${size * 0.13}px`,
                   fontWeight: 'bold',
-                  color: '#000',
+                  color: textColor,
                   textAlign: 'center',
                   lineHeight: '1',
                 }}
@@ -507,7 +511,7 @@ function Card({ card, mode, size, gifsFrozen, showWordsTwice, cardRotation, onCl
               style={{
                 fontSize: `${size * 0.15}px`,
                 fontWeight: 'bold',
-                color: '#000',
+                color: textColor,
                 textAlign: 'center',
                 padding: '8px',
               }}
@@ -584,8 +588,8 @@ function Card({ card, mode, size, gifsFrozen, showWordsTwice, cardRotation, onCl
 export default function TableView() {
   return (
     <Suspense fallback={
-      <main className="h-screen w-screen flex items-center justify-center" style={{ backgroundColor: '#fafafa' }}>
-        <p className="text-2xl text-gray-600">Loading game...</p>
+      <main className="h-screen w-screen flex items-center justify-center bg-[#fafafa] dark:bg-gray-950">
+        <p className="text-2xl text-gray-600 dark:text-gray-300">Loading game...</p>
       </main>
     }>
       <TableViewContent />

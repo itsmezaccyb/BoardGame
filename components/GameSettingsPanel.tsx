@@ -32,7 +32,7 @@ export function GameSettingsPanel({
       {/* Transparent hover zone */}
       <div className="fixed right-0 top-[20px] bottom-[20px] w-[25vw] pointer-events-auto z-40 group">
         {/* Visible panel content */}
-        <div className="h-full bg-white rounded-l-lg shadow-2xl border-l border-t border-b border-gray-300 p-6 flex flex-col gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out">
+        <div className="h-full bg-white dark:bg-gray-800 rounded-l-lg shadow-2xl border-l border-t border-b border-gray-300 dark:border-gray-600 p-6 flex flex-col gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out">
           {/* Home Button - Always at top */}
           <Link
             href="/"
@@ -44,11 +44,11 @@ export function GameSettingsPanel({
           {/* Expansion Selector */}
           {onExpansionChange && (
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-700">Expansion</label>
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-200">Expansion</label>
               <select
                 value={expansion || expansionOptions[0]?.value}
                 onChange={(e) => onExpansionChange(e.target.value)}
-                className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:placeholder-gray-500"
               >
                 {expansionOptions.map((option) => (
                   <option key={option.value} value={option.value}>

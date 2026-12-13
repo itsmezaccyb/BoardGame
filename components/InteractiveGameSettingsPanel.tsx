@@ -64,7 +64,7 @@ export function InteractiveGameSettingsPanel({ children }: InteractiveGameSettin
           setIsHoveringPanel(false);
         }}
       >
-        <div className="h-full bg-white rounded-l-lg shadow-2xl border-l border-t border-b border-gray-300 p-6 flex flex-col gap-4">
+        <div className="h-full bg-white dark:bg-gray-800 rounded-l-lg shadow-2xl border-l border-t border-b border-gray-300 dark:border-gray-600 p-6 flex flex-col gap-4">
           {/* Home Button - Always at top */}
           <Link
             href="/"

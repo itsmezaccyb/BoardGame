@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { inchesToPixels } from '@/lib/dimensions';
 import { GameSettingsPanel } from '@/components/GameSettingsPanel';
+import { DarkModeToggle, ThemeIconButton, useCodenamesTheme } from '@/lib/codenames/theme';
 import { loadWordList, selectWords } from '@/lib/codenames/words';
 import { loadImageList, selectImages } from '@/lib/codenames/images';
 import {
@@ -200,17 +201,17 @@ function SpymasterViewContent() {
 
   if (loading) {
     return (
-      <main className="h-screen w-screen flex items-center justify-center" style={{ backgroundColor: '#fafafa' }}>
-        <p className="text-2xl text-gray-600">Loading game...</p>
+      <main className="h-screen w-screen flex items-center justify-center bg-[#fafafa] dark:bg-gray-950">
+        <p className="text-2xl text-gray-600 dark:text-gray-300">Loading game...</p>
       </main>
     );
   }
 
   if (!gameState) {
     return (
-      <main className="h-screen w-screen flex items-center justify-center" style={{ backgroundColor: '#fafafa' }}>
+      <main className="h-screen w-screen flex items-center justify-center bg-[#fafafa] dark:bg-gray-950">
         <div className="text-center">
-          <p className="text-2xl text-gray-600 mb-4">Error loading game</p>
+          <p className="text-2xl text-gray-600 dark:text-gray-300 mb-4">Error loading game</p>
           <button
             onClick={handleNewGame}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700"
@@ -227,23 +228,24 @@ function SpymasterViewContent() {
   const gridSize = 5 * cardSize + 4 * gap;
 
   return (
-    <main className="h-screen w-screen flex flex-col" style={{ backgroundColor: '#fafafa' }}>
+    <main className="h-screen w-screen flex flex-col bg-[#fafafa] dark:bg-gray-950">
       {/* Desktop View */}
       <div className="hidden md:flex h-screen flex-col items-center justify-center overflow-hidden">
         <GameSettingsPanel>
           {/* Game Info */}
-          <div className="px-4 py-3 border-b border-gray-200 bg-gray-50 rounded-lg">
-            <p className="text-sm text-gray-600 mb-2">
-              Game Code: <span className="font-bold text-gray-900">{gameState.code}</span>
+          <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-lg">
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
+              Game Code: <span className="font-bold text-gray-900 dark:text-gray-100">{gameState.code}</span>
             </p>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
               Starting Team: <span className="font-semibold" style={{ color: CARD_COLORS[gameState.startingTeam] }}>
                 {gameState.startingTeam.toUpperCase()}
               </span>
             </p>
           </div>
-          <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between bg-gray-50 rounded-lg">
-            <span className="font-semibold text-gray-900">Rotate Cards ({cardRotation}°)</span>
+          <DarkModeToggle />
+          <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-gray-50 dark:bg-gray-800 rounded-lg">
+            <span className="font-semibold text-gray-900 dark:text-gray-100">Rotate Cards ({cardRotation}°)</span>
             <button
               onClick={() => setCardRotation((prev) => (prev + 90) % 360)}
               className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold text-sm"
@@ -304,7 +306,7 @@ function SpymasterViewContent() {
 
         {/* Revealed Status */}
         <div className="absolute bottom-8 left-8 right-8">
-          <p className="text-center text-gray-600">
+          <p className="text-center text-gray-600 dark:text-gray-300">
             Revealed: {gameState.cards.filter(c => c.revealed).length} / 25
           </p>
         </div>
@@ -313,22 +315,23 @@ function SpymasterViewContent() {
       {/* Mobile View */}
       <div className="md:hidden flex flex-col h-screen">
         {/* Game Info Header */}
-        <div className="px-4 py-3 bg-white border-b border-gray-200 shadow-sm">
+        <div className="px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex justify-between items-center">
             <div>
-              <p className="text-sm text-gray-600">
-                Code: <span className="font-bold text-gray-900">{gameState.code}</span>
+              <p className="text-sm text-gray-600 dark:text-gray-300">
+                Code: <span className="font-bold text-gray-900 dark:text-gray-100">{gameState.code}</span>
               </p>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-600 dark:text-gray-300">
                 Start: <span className="font-semibold" style={{ color: CARD_COLORS[gameState.startingTeam] }}>
                   {gameState.startingTeam.toUpperCase()}
                 </span>
               </p>
             </div>
-            <div className="text-right">
-              <p className="text-sm text-gray-600">
+            <div className="text-right flex items-center gap-3">
+              <p className="text-sm text-gray-600 dark:text-gray-300">
                 Revealed: {gameState.cards.filter(c => c.revealed).length}/25
               </p>
+              <ThemeIconButton />
             </div>
           </div>
 
@@ -367,7 +370,7 @@ function SpymasterViewContent() {
         </div>
 
         {/* Mobile Settings */}
-        <div className="bg-white border-t border-gray-200 p-4">
+        <div className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-4">
           <button
             onClick={handleNewGame}
             className="w-full px-6 py-3 rounded-lg font-semibold text-lg transition-colors bg-gray-700 text-white hover:bg-gray-600"
@@ -392,7 +395,7 @@ function MobileWordItem({ card, mode, onReveal, cardColors }: MobileWordItemProp
   const isRevealed = card.revealed;
 
   return (
-    <div className="flex items-center bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+    <div className="flex items-center bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
       <div className="flex-1 flex items-center gap-3">
         {/* Color indicator */}
         <div
@@ -404,7 +407,7 @@ function MobileWordItem({ card, mode, onReveal, cardColors }: MobileWordItemProp
         <div className="flex-1 min-w-0">
           {mode === 'word' ? (
             <span
-              className={`text-lg font-medium text-gray-900 ${isRevealed ? 'line-through text-gray-500' : ''}`}
+              className={`text-lg font-medium text-gray-900 dark:text-gray-100 ${isRevealed ? 'line-through text-gray-500 dark:text-gray-400' : ''}`}
             >
               {card.content.toUpperCase()}
             </span>
@@ -419,7 +422,7 @@ function MobileWordItem({ card, mode, onReveal, cardColors }: MobileWordItemProp
                 }}
               />
               <span
-                className={`text-sm text-gray-600 ${isRevealed ? 'line-through' : ''}`}
+                className={`text-sm text-gray-600 dark:text-gray-300 ${isRevealed ? 'line-through' : ''}`}
               >
                 {card.content.split('/').pop()?.split('.')[0] || 'Image'}
               </span>
@@ -428,7 +431,7 @@ function MobileWordItem({ card, mode, onReveal, cardColors }: MobileWordItemProp
         </div>
 
         {/* Type label */}
-        <div className="text-xs font-medium text-gray-500 uppercase">
+        <div className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
           {card.type}
         </div>
       </div>
@@ -466,6 +469,7 @@ function KeyCard({ card, mode, size, onReveal }: KeyCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const color = CARD_COLORS[card.type];
   const isRevealed = card.revealed;
+  const { isDark } = useCodenamesTheme();
 
   return (
     <div
@@ -475,7 +479,7 @@ function KeyCard({ card, mode, size, onReveal }: KeyCardProps) {
         width: `${size}px`,
         height: `${size}px`,
         backgroundColor: color,
-        border: '3px solid #333',
+        border: `3px solid ${isDark ? '#5a5a66' : '#333'}`,
         borderRadius: '8px',
         display: 'flex',
         flexDirection: 'column',
@@ -605,8 +609,8 @@ function KeyCard({ card, mode, size, onReveal }: KeyCardProps) {
 export default function SpymasterView() {
   return (
     <Suspense fallback={
-      <main className="h-screen w-screen flex items-center justify-center" style={{ backgroundColor: '#fafafa' }}>
-        <p className="text-2xl text-gray-600">Loading game...</p>
+      <main className="h-screen w-screen flex items-center justify-center bg-[#fafafa] dark:bg-gray-950">
+        <p className="text-2xl text-gray-600 dark:text-gray-300">Loading game...</p>
       </main>
     }>
       <SpymasterViewContent />

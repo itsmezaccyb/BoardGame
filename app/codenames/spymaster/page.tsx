@@ -377,6 +377,18 @@ function SpymasterViewContent() {
                     {cards.filter(c => !c.revealed).length} left
                   </span>
                 </h3>
+                {mode === 'image' ? (
+                  <div className="grid grid-cols-2 gap-3">
+                    {cards.map((card) => (
+                      <MobileImageTile
+                        key={card.id}
+                        card={card}
+                        color={CARD_COLORS[card.type]}
+                        onReveal={() => handleRevealCard(card.id)}
+                      />
+                    ))}
+                  </div>
+                ) : (
                 <div className="space-y-3">
                   {cards.map((card) => (
                     <MobileWordItem
@@ -388,6 +400,7 @@ function SpymasterViewContent() {
                     />
                   ))}
                 </div>
+                )}
               </section>
             ))}
           </div>
@@ -408,6 +421,44 @@ function SpymasterViewContent() {
 }
 
 const GROUP_LABELS: Record<CardType, string> = { red: 'Red', blue: 'Blue', neutral: 'Neutral', assassin: 'Assassin' };
+
+/** Big square picture for the phone list; matches the square crop players see on the table. */
+function MobileImageTile({ card, color, onReveal }: {
+  card: { id: number; content: string; type: CardType; revealed: boolean };
+  color: string;
+  onReveal: () => void;
+}) {
+  return (
+    <div
+      className="relative overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-700 shadow-sm"
+      style={{ border: `5px solid ${color}` }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={card.content}
+        alt=""
+        draggable={false}
+        className={`block aspect-square w-full object-cover ${card.revealed ? 'opacity-30 grayscale' : ''}`}
+      />
+      {card.revealed ? (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center shadow-lg">
+            <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+        </div>
+      ) : (
+        <button
+          onClick={onReveal}
+          className="absolute bottom-2 right-2 px-3 py-1.5 bg-blue-600/90 text-white text-sm font-semibold rounded-lg shadow-md active:bg-blue-700"
+        >
+          Reveal
+        </button>
+      )}
+    </div>
+  );
+}
 
 interface MobileWordItemProps {
   card: { id: number; content: string; type: CardType; revealed: boolean };

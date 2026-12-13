@@ -199,6 +199,16 @@ function SpymasterViewContent() {
     };
   }, [gameState]);
 
+  // Phone list: starting team, other team, neutral, then assassin.
+  const mobileGroups = useMemo(() => {
+    if (!gameState) return [];
+    const other = gameState.startingTeam === 'red' ? 'blue' : 'red';
+    const order: CardType[] = [gameState.startingTeam, other, 'neutral', 'assassin'];
+    return order
+      .map((type) => ({ type, cards: gameState.cards.filter((c) => c.type === type) }))
+      .filter((g) => g.cards.length > 0);
+  }, [gameState]);
+
   if (loading) {
     return (
       <main className="h-screen w-screen flex items-center justify-center bg-[#fafafa] dark:bg-gray-950">
@@ -356,15 +366,29 @@ function SpymasterViewContent() {
 
         {/* Word List */}
         <div className="flex-1 overflow-y-auto px-4 py-4">
-          <div className="space-y-3">
-            {gameState.cards.map((card) => (
-              <MobileWordItem
-                key={card.id}
-                card={card}
-                mode={mode}
-                onReveal={() => handleRevealCard(card.id)}
-                cardColors={CARD_COLORS}
-              />
+          {/* Grouped by color on the phone only; gameState.cards (the table order) is never reordered. */}
+          <div className="space-y-5">
+            {mobileGroups.map(({ type, cards }) => (
+              <section key={type}>
+                <h3 className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+                  <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: CARD_COLORS[type] }} />
+                  {GROUP_LABELS[type]}
+                  <span className="font-normal normal-case text-gray-500 dark:text-gray-400">
+                    {cards.filter(c => !c.revealed).length} left
+                  </span>
+                </h3>
+                <div className="space-y-3">
+                  {cards.map((card) => (
+                    <MobileWordItem
+                      key={card.id}
+                      card={card}
+                      mode={mode}
+                      onReveal={() => handleRevealCard(card.id)}
+                      cardColors={CARD_COLORS}
+                    />
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         </div>
@@ -382,6 +406,8 @@ function SpymasterViewContent() {
     </main>
   );
 }
+
+const GROUP_LABELS: Record<CardType, string> = { red: 'Red', blue: 'Blue', neutral: 'Neutral', assassin: 'Assassin' };
 
 interface MobileWordItemProps {
   card: { id: number; content: string; type: CardType; revealed: boolean };

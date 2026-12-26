@@ -19,6 +19,8 @@ export interface GameState {
   variant: string; // word list filename or image folder name
   cards: Card[];
   startingTeam: StartingTeam;
+  /** Board number within this game code; "New Game" bumps it to deal a fresh board. */
+  round?: number;
 }
 
 /**
@@ -36,6 +38,11 @@ export function generateGameCode(): string {
 /**
  * Convert game code to numeric seed
  */
+/** Seed for a given board of a game code. Round 0 keeps the original per-code board. */
+export function boardSeed(code: string, round = 0): number {
+  return codeToSeed(code) + round * 7919;
+}
+
 function codeToSeed(code: string): number {
   let seed = 0;
   for (let i = 0; i < code.length; i++) {
@@ -108,13 +115,14 @@ export function createGameState(
   code: string,
   mode: 'word' | 'image',
   variant: string,
-  contents: string[]
+  contents: string[],
+  round = 0
 ): GameState {
   if (contents.length !== 25) {
     throw new Error('Must provide exactly 25 cards');
   }
   
-  const seed = codeToSeed(code);
+  const seed = boardSeed(code, round);
   const startingTeam = getStartingTeam(seed);
   const key = generateKey(seed, startingTeam);
   
@@ -131,6 +139,7 @@ export function createGameState(
     variant,
     cards,
     startingTeam,
+    round,
   };
 }
 

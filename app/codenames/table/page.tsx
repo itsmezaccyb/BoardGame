@@ -5,10 +5,8 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { inchesToPixels } from '@/lib/dimensions';
 import { InteractiveGameSettingsPanel } from '@/components/InteractiveGameSettingsPanel';
 import { DarkModeToggle, useCodenamesTheme } from '@/lib/codenames/theme';
-import { loadWordList, selectWords } from '@/lib/codenames/words';
-import { loadImageList, selectImages } from '@/lib/codenames/images';
+import { buildBoard } from '@/lib/codenames/new-board';
 import {
-  createGameState,
   revealCard,
   resetRevealed,
   saveGameStateToServer,
@@ -139,21 +137,8 @@ function TableViewContent() {
           return;
         }
 
-        // Otherwise, create new game
-        let contents: string[] = [];
-
-        if (mode === 'word') {
-          const words = await loadWordList(variant);
-          const seed = codeToSeed(code);
-          contents = selectWords(words, seed);
-        } else {
-          const imagePaths = await loadImageList(variant);
-          const seed = codeToSeed(code);
-          // Image list already returns existing images from API
-          contents = selectImages(imagePaths, seed);
-        }
-
-        const state = createGameState(code, mode, variant, contents);
+        // Otherwise, deal the first board for this code
+        const state = await buildBoard(code, mode, variant, 0);
         setGameState(state);
         await saveGameStateToServer(state);
       } catch (error) {
@@ -191,14 +176,21 @@ function TableViewContent() {
       saveGameStateToServer(gameState);
 
       // Also set up polling to check for updates from other players
+      let cancelled = false;
       const interval = setInterval(async () => {
         const serverState = await loadGameStateFromServer(code);
-        if (serverState && JSON.stringify(serverState.cards) !== JSON.stringify(gameState.cards)) {
+        if (cancelled || !serverState) return;
+        // Never step back to an older board (e.g. a poll that started before "New Game" saved).
+        if ((serverState.round ?? 0) < (gameState.round ?? 0)) return;
+        if (JSON.stringify(serverState.cards) !== JSON.stringify(gameState.cards)) {
           setGameState(serverState);
         }
       }, 1000); // Check every 1 second
 
-      return () => clearInterval(interval);
+      return () => {
+        cancelled = true;
+        clearInterval(interval);
+      };
     }
   }, [gameState, code]);
 
@@ -216,7 +208,26 @@ function TableViewContent() {
     await saveGameStateToServer(newState);
   };
 
-  const handleNewGame = () => {
+  const [dealing, setDealing] = useState(false);
+
+  // Deal a fresh board under the same code; every connected screen picks it up on its next poll.
+  const handleNewGame = async () => {
+    if (!gameState || dealing) return;
+    if (!window.confirm('Deal a new board? Every screen in this game will switch to it.')) return;
+    setDealing(true);
+    try {
+      const next = await buildBoard(code, mode, variant, (gameState.round ?? 0) + 1);
+      setGameState(next);
+      await saveGameStateToServer(next);
+    } catch (error) {
+      console.error('Error dealing new board:', error);
+      alert('Could not deal a new board. Please try again.');
+    } finally {
+      setDealing(false);
+    }
+  };
+
+  const handleExit = () => {
     router.push('/codenames');
   };
 
@@ -247,7 +258,7 @@ function TableViewContent() {
         <div className="text-center">
           <p className="text-2xl text-gray-600 dark:text-gray-300 mb-4">Error loading game</p>
           <button
-            onClick={handleNewGame}
+            onClick={handleExit}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700"
           >
             Go Back
@@ -351,7 +362,13 @@ function TableViewContent() {
           onClick={handleNewGame}
           className="w-full px-6 py-3 rounded-lg font-semibold text-lg transition-colors bg-gray-700 text-white hover:bg-gray-600 text-left"
         >
-          New Game
+          {dealing ? 'Dealing…' : 'New Game'}
+        </button>
+        <button
+          onClick={handleExit}
+          className="w-full px-6 py-2 rounded-lg font-semibold text-base transition-colors bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 text-left"
+        >
+          Leave Game
         </button>
       </InteractiveGameSettingsPanel>
 

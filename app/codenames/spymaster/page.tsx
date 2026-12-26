@@ -6,6 +6,7 @@ import { inchesToPixels } from '@/lib/dimensions';
 import { GameSettingsPanel } from '@/components/GameSettingsPanel';
 import { DarkModeToggle, ThemeIconButton, useCodenamesTheme } from '@/lib/codenames/theme';
 import { buildBoard } from '@/lib/codenames/new-board';
+import { fitFontSize } from '@/lib/codenames/fit-text';
 import {
   loadGameStateFromServer,
   saveGameStateToServer,
@@ -507,7 +508,7 @@ function MobileWordItem({ card, mode, onReveal, cardColors }: MobileWordItemProp
         <div className="flex-1 min-w-0">
           {mode === 'word' ? (
             <span
-              className={`text-lg font-medium text-gray-900 dark:text-gray-100 ${isRevealed ? 'line-through text-gray-500 dark:text-gray-400' : ''}`}
+              className={`text-lg font-medium leading-snug break-words text-gray-900 dark:text-gray-100 ${isRevealed ? 'line-through text-gray-500 dark:text-gray-400' : ''}`}
             >
               {card.content.toUpperCase()}
             </span>
@@ -596,10 +597,11 @@ function KeyCard({ card, mode, size, onReveal }: KeyCardProps) {
       {mode === 'word' ? (
         <span
           style={{
-            fontSize: `${size * 0.12}px`,
+            fontSize: `${fitFontSize(card.content, size - 12, size * 0.8, size * 0.12)}px`,
             fontWeight: 'bold',
             color: '#fff',
             textAlign: 'center',
+            lineHeight: '1.1',
             padding: '4px',
             textShadow: '1px 1px 2px rgba(0,0,0,0.5)',
             zIndex: 2,

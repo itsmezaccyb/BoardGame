@@ -6,6 +6,7 @@ import { inchesToPixels } from '@/lib/dimensions';
 import { InteractiveGameSettingsPanel } from '@/components/InteractiveGameSettingsPanel';
 import { DarkModeToggle, useCodenamesTheme } from '@/lib/codenames/theme';
 import { buildBoard } from '@/lib/codenames/new-board';
+import { fitFontSize } from '@/lib/codenames/fit-text';
 import {
   revealCard,
   resetRevealed,
@@ -500,11 +501,11 @@ function Card({ card, mode, size, gifsFrozen, showWordsTwice, cardRotation, onCl
             <>
               <span
                 style={{
-                  fontSize: `${size * 0.13}px`,
+                  fontSize: `${fitFontSize(card.content.toUpperCase(), size * 0.86, size * 0.38, size * 0.13)}px`,
                   fontWeight: 'bold',
                   color: textColor,
                   textAlign: 'center',
-                  lineHeight: '1',
+                  lineHeight: '1.1',
                   marginBottom: '13px',
                   transform: 'rotate(180deg)',
                 }}
@@ -513,11 +514,11 @@ function Card({ card, mode, size, gifsFrozen, showWordsTwice, cardRotation, onCl
               </span>
               <span
                 style={{
-                  fontSize: `${size * 0.13}px`,
+                  fontSize: `${fitFontSize(card.content.toUpperCase(), size * 0.86, size * 0.38, size * 0.13)}px`,
                   fontWeight: 'bold',
                   color: textColor,
                   textAlign: 'center',
-                  lineHeight: '1',
+                  lineHeight: '1.1',
                 }}
               >
                 {card.content.toUpperCase()}
@@ -526,10 +527,11 @@ function Card({ card, mode, size, gifsFrozen, showWordsTwice, cardRotation, onCl
           ) : (
             <span
               style={{
-                fontSize: `${size * 0.15}px`,
+                fontSize: `${fitFontSize(card.content.toUpperCase(), size - 20, size * 0.8, size * 0.15)}px`,
                 fontWeight: 'bold',
                 color: textColor,
                 textAlign: 'center',
+                lineHeight: '1.1',
                 padding: '8px',
               }}
             >
